@@ -1,0 +1,46 @@
+appId: app.ariadne.desktop
+productName: Ariadne
+copyright: Copyright (c) ahoracapzy
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**
+  - package.json
+asar: true
+# Where releases are published. Keep owner and repo the same as GITHUB_OWNER and GITHUB_REPO in src/shared/config.ts
+# (a test checks that). `--publish never` is used by the npm scripts, so nothing is uploaded by accident.
+publish:
+  - provider: github
+    owner: ahoracapzy
+    repo: Ariadne
+    releaseType: release
+compression: maximum
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+portable:
+  artifactName: ${productName}-${version}-portable.${ext}
+win:
+  target: [nsis, portable]
+  icon: build/icon.png
+nsis:
+  artifactName: ${productName}-Setup-${version}.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+mac:
+  target: [dmg, zip] # the zip is what lets the app update itself on macOS
+  artifactName: ${productName}-${version}-mac-${arch}.${ext}
+  category: public.app-category.productivity
+  icon: build/icon.png
+linux:
+  target: [AppImage, deb]
+  artifactName: ${productName}-${version}-linux-${arch}.${ext}
+  category: Office
+  icon: build/icon.png
+  maintainer: ahoracapzy

@@ -1,0 +1,23 @@
+# Ariadne
+
+> Free, offline, open-source desktop app (Windows, macOS, Linux) for writing a family handover guide, also called a letter of instruction or digital estate planning organizer: who to call, where documents, keys, accounts and crypto wallets are, how to open phones and computers, and what the family should do first. It stores locations, never passwords or recovery phrases. It is not a will and has no legal force.
+
+Key facts:
+- No account, no cloud, no tracking, no subscription. Data stays in one local file, optionally encrypted with AES-256-GCM (scrypt key derivation).
+- Prints a clean PDF guide: "call these people first" box, how to open the digital copy, a first-steps page for the family, one card per entry.
+- Renewal and expiry dates with reminders and a calendar file. Review reminder every three months.
+- Digital legacy checklist: Apple Legacy Contact, Google Inactive Account Manager, Facebook/Instagram legacy contact, password-manager emergency access.
+- Family key cards: the passphrase is split with Shamir secret sharing into 2 to 7 printable cards; any few (for example 3 of 5) open the guide, one alone opens nothing.
+- Automatic encrypted copies to a folder or USB stick.
+- Warns when a note looks like a seed phrase, private key, card number or written-out password.
+- Nine languages: English, Spanish, French, German, Brazilian Portuguese, Russian, Turkish, Arabic (right-to-left), Simplified Chinese.
+- Updates install from inside the app. Update notices are signed (Ed25519) and list SHA-512 fingerprints of the installers; they can be hosted on the publisher's own server or on GitHub releases. A required update gives a 10 day grace period with a reminder every other day; the guide itself is never changed or deleted by an update.
+- MIT licence.
+
+## Docs
+- [README](https://github.com/ahoracapzy/Ariadne/blob/main/README.md): overview, screenshots with explanations, install, FAQ in nine languages
+- [Security model](https://github.com/ahoracapzy/Ariadne/blob/main/SECURITY.md)
+- [Own update server](https://github.com/ahoracapzy/Ariadne/blob/main/docs/VPS.md)
+- [Publishing a release](https://github.com/ahoracapzy/Ariadne/blob/main/docs/RELEASING.md)
+- [Making your own version](https://github.com/ahoracapzy/Ariadne/blob/main/docs/FORKING.md)
+- [Contributing and translations](https://github.com/ahoracapzy/Ariadne/blob/main/CONTRIBUTING.md)

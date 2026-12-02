@@ -1,0 +1,12 @@
+name: Translation fix or new language
+description: Correct a text or propose a new language
+labels: [translation]
+body:
+  - type: input
+    id: lang
+    attributes: { label: Language }
+    validations: { required: true }
+  - type: textarea
+    id: text
+    attributes: { label: Which text, and what should it say? }
+    validations: { required: true }

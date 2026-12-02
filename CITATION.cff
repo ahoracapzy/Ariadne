@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: If you use or mention this software, please cite it like this.
+title: Ariadne
+type: software
+abstract: Free, offline, open-source family handover guide (letter of instruction) that records where documents, keys, accounts and crypto wallets are, without storing secrets.
+license: MIT
+repository-code: https://github.com/ahoracapzy/Ariadne
+authors:
+  - name: ahoracapzy
+keywords:
+  - letter of instruction
+  - digital estate planning
+  - digital legacy
+  - emergency information binder
+  - family emergency plan
+  - what to do when someone dies
+  - crypto inheritance
+  - seed phrase inheritance
+  - digital executor
+  - end of life planning
+  - shamir secret sharing
+  - offline
+  - privacy
+  - open source

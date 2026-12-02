@@ -1,0 +1,1 @@
+`docs/images` holds the annotated screenshots used in the README. They are made from the real app with `scripts/shoot.cjs` (raw screenshots) and `scripts/annotate.cjs` (arrows and explanations); see the header of each script for the commands.

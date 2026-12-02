@@ -1,0 +1,17 @@
+# The web server that hands out Ariadne's update files. setup-vps.sh fills in your address.
+# Files live in /var/www/updates/ariadne/  ->  https://YOUR-ADDRESS/ariadne/...
+YOUR-ADDRESS {
+	root * /var/www/updates
+	file_server
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	# The small description files must never be cached, or people would not see new versions.
+	@fresh path /ariadne/update.json /ariadne/latest*.yml
+	header @fresh Cache-Control "no-store"
+}

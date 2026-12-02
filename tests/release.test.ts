@@ -1,0 +1,108 @@
+import { generateKeyPairSync } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { verifyManifest } from '../src/main/signature';
+import { APP_ID, APP_NAME, GITHUB_OWNER, GITHUB_REPO, UPDATE_SERVER, UPDATE_URLS, isUpdateConfigured } from '../src/shared/config';
+import { evaluateUpdate } from '../src/shared/update';
+
+describe('release set-up', () => {
+  it('electron-builder publishes to the same repository the app checks', async () => {
+    const yml = await readFile('electron-builder.yml', 'utf8');
+    expect(yml).toMatch(new RegExp(`owner: ${GITHUB_OWNER}\\b`));
+    expect(yml).toMatch(new RegExp(`repo: ${GITHUB_REPO}\\b`));
+    expect(yml).toContain(`appId: ${APP_ID}`);
+    expect(yml).toContain(`productName: ${APP_NAME}`);
+    expect(yml).toMatch(/target: \[dmg, zip\]/); // macOS can only update itself from the zip
+    const pkg = JSON.parse(await readFile('package.json', 'utf8'));
+    expect(pkg.repository.url).toContain(`${GITHUB_OWNER}/${GITHUB_REPO}`);
+    expect(pkg.productName).toBe(APP_NAME);
+  });
+
+  it('checks the newest GitHub release for the signed notice, over HTTPS', () => {
+    expect(UPDATE_URLS[0]).toBe(`${UPDATE_SERVER}update.json`); // your own server first
+    expect(UPDATE_URLS[1]).toBe(`https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest/download/update.json`); // GitHub as the fallback
+    expect(UPDATE_SERVER.startsWith('https://') && UPDATE_SERVER.endsWith('/')).toBe(true);
+    expect(isUpdateConfigured(UPDATE_URLS)).toBe(true);
+  });
+
+  it('never publishes by accident, and the changelog covers this version', async () => {
+    const pkg = JSON.parse(await readFile('package.json', 'utf8'));
+    for (const k of ['dist', 'dist:win', 'dist:mac', 'dist:linux']) expect(pkg.scripts[k]).toContain('--publish never');
+    expect(await readFile('CHANGELOG.md', 'utf8')).toContain(`## ${pkg.version}`);
+  });
+
+  it('the signing tool makes a required update by default, with a 10 day grace counted from the first sighting', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'ariadne-sign-'));
+    const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+    const pem = publicKey.export({ type: 'spki', format: 'pem' }).toString();
+    const keyFile = join(dir, 'private.pem');
+    await writeFile(keyFile, privateKey.export({ type: 'pkcs8', format: 'pem' }));
+    const out = join(dir, 'update.json');
+    execFileSync('node', ['tools/sign-update.mjs', '--key', keyFile, '--out', out, '--version', '9.0.0', '--note', 'Hello', '--no-key-check'], { stdio: 'pipe' });
+    const payload = verifyManifest(await readFile(out, 'utf8'), pem);
+    expect(payload).toMatchObject({ latest_version: '9.0.0', min_version: '9.0.0', enforce_after_days: 10, notice_days: 2 });
+    expect(payload.download_url).toBe(`https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`);
+    const seen = '2026-12-01T09:00:00Z';
+    expect(evaluateUpdate(payload, '1.0.0', new Date('2026-12-10T09:00:00Z'), seen).level).toBe('available');
+    expect(evaluateUpdate(payload, '1.0.0', new Date('2026-12-11T09:00:00Z'), seen).level).toBe('required');
+    const optional = join(dir, 'optional.json');
+    execFileSync('node', ['tools/sign-update.mjs', '--key', keyFile, '--out', optional, '--version', '9.0.0', '--optional', '--no-key-check'], { stdio: 'pipe' });
+    const op = verifyManifest(await readFile(optional, 'utf8'), pem);
+    expect(evaluateUpdate(op, '1.0.0', new Date('2027-12-11T09:00:00Z'), seen).level).toBe('available'); // optional: never blocks
+  });
+});
+
+describe('signing with installer hashes and your own server', () => {
+  it('hashes the installers, names the server, and the app accepts the result', async () => {
+    const { createHash } = await import('node:crypto');
+    const { mkdir } = await import('node:fs/promises');
+    const dir = await mkdtemp(join(tmpdir(), 'ariadne-sign2-'));
+    const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+    const keyFile = join(dir, 'private.pem');
+    await writeFile(keyFile, privateKey.export({ type: 'pkcs8', format: 'pem' }));
+    const rel = join(dir, 'release');
+    await mkdir(rel);
+    await writeFile(join(rel, 'Ariadne-Setup-9.0.0.exe'), 'INSTALLER BYTES');
+    await writeFile(join(rel, 'Ariadne-9.0.0-portable.exe'), 'portable is never updated in place');
+    await writeFile(join(rel, 'latest.yml'), 'not an installer');
+    const out = join(dir, 'update.json');
+    execFileSync('node', ['tools/sign-update.mjs', '--key', keyFile, '--out', out, '--version', '9.0.0', '--release-dir', rel, '--feed', 'https://updates.mysite.com/ariadne/', '--no-key-check'], { stdio: 'pipe' });
+    const payload = verifyManifest(await readFile(out, 'utf8'), publicKey.export({ type: 'spki', format: 'pem' }).toString());
+    expect(payload.files).toEqual([{ name: 'Ariadne-Setup-9.0.0.exe', sha512: createHash('sha512').update('INSTALLER BYTES').digest('base64') }]);
+    const s = evaluateUpdate(payload, '1.0.0', new Date());
+    expect(s.feedUrl).toBe('https://updates.mysite.com/ariadne/');
+    expect(s.installerHashes).toHaveLength(1);
+  });
+
+  it('refuses a server address that is not https', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'ariadne-sign3-'));
+    const { privateKey } = generateKeyPairSync('ed25519');
+    const keyFile = join(dir, 'private.pem');
+    await writeFile(keyFile, privateKey.export({ type: 'pkcs8', format: 'pem' }));
+    expect(() => execFileSync('node', ['tools/sign-update.mjs', '--key', keyFile, '--out', join(dir, 'u.json'), '--version', '9.0.0', '--no-files', '--no-key-check', '--feed', 'http://updates.mysite.com/ariadne/'], { stdio: 'pipe' })).toThrow();
+  });
+
+  it('the app itself ignores a feed address that is not https', () => {
+    const payload = { schema: 1 as const, seq: 1, published_at: new Date().toISOString(), latest_version: '2.0.0', notice_days: 7, enforce_after_days: 20, title: 't', notes: [], download_url: 'https://x.example.org/d', feed_url: 'http://evil.example.org/' };
+    expect(evaluateUpdate(payload, '1.0.0', new Date()).feedUrl).toBeNull();
+  });
+});
+
+describe('the signing key check', () => {
+  it('refuses a private key that does not belong to the public key inside the app', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'ariadne-key-'));
+    const { privateKey } = generateKeyPairSync('ed25519');
+    const keyFile = join(dir, 'private.pem');
+    await writeFile(keyFile, privateKey.export({ type: 'pkcs8', format: 'pem' }));
+    let message = '';
+    try {
+      execFileSync('node', ['tools/sign-update.mjs', '--key', keyFile, '--out', join(dir, 'u.json'), '--version', '9.0.0', '--no-files'], { stdio: 'pipe' });
+    } catch (e) {
+      message = String((e as { stderr?: Buffer }).stderr ?? '');
+    }
+    expect(message).toMatch(/does not match the public key inside the app/);
+  });
+});

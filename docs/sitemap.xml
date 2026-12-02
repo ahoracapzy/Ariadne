@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://ahoracapzy.github.io/Ariadne/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <image:image><image:loc>https://ahoracapzy.github.io/Ariadne/social-preview.png</image:loc><image:title>Ariadne: free offline family handover guide</image:title></image:image>
+    <image:image><image:loc>https://ahoracapzy.github.io/Ariadne/images/dashboard.png</image:loc><image:title>Ariadne overview with readiness score</image:title></image:image>
+    <image:image><image:loc>https://ahoracapzy.github.io/Ariadne/images/legacy-list.png</image:loc><image:title>Digital legacy checklist: Apple Legacy Contact, Google Inactive Account Manager</image:title></image:image>
+    <image:image><image:loc>https://ahoracapzy.github.io/Ariadne/images/pdf-cover.png</image:loc><image:title>Printed letter of instruction cover page</image:title></image:image>
+    <image:image><image:loc>https://ahoracapzy.github.io/Ariadne/images/key-cards-pdf.png</image:loc><image:title>Family key cards for sharing a passphrase</image:title></image:image>
+  </url>
+</urlset>

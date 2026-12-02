@@ -1,0 +1,21 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not attach your vault file or backups. They contain personal information.
+  - type: input
+    id: version
+    attributes: { label: App version (Settings > About), placeholder: "1.0.0" }
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes: { label: Operating system, placeholder: "Windows 11 / macOS 15 / Ubuntu 24.04" }
+  - type: textarea
+    id: steps
+    attributes: { label: What happened, and how can we repeat it? }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What did you expect instead? }

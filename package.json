@@ -1,0 +1,81 @@
+{
+  "name": "ariadne",
+  "productName": "Ariadne",
+  "version": "1.0.0",
+  "description": "Free, offline, open-source family handover guide (letter of instruction): who to call and where documents, keys, accounts and crypto wallets are. Windows, macOS, Linux.",
+  "author": "ahoracapzy",
+  "license": "MIT",
+  "private": true,
+  "main": "dist/main/index.js",
+  "scripts": {
+    "build:main": "node scripts/build-main.mjs",
+    "build:renderer": "vite build",
+    "build": "npm run build:main && npm run build:renderer",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "verify": "bash scripts/verify.sh",
+    "check:server": "node tools/check-server.mjs",
+    "keys:generate": "node tools/keygen.mjs",
+    "update:sign": "node tools/sign-update.mjs",
+    "dist": "npm run build && electron-builder --publish never",
+    "dist:win": "npm run build && electron-builder --win --publish never",
+    "dist:mac": "npm run build && electron-builder --mac --publish never",
+    "dist:linux": "npm run build && electron-builder --linux --publish never",
+    "gallery": "node scripts/make-gallery.cjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource-variable/figtree": "^5.3.0",
+    "@scure/bip39": "^2.4.0",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.2.1",
+    "electron": "^45.2.3",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.6",
+    "vitest": "^5.1.0",
+    "zod": "^4.6.7"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "homepage": "https://ahoracapzy.github.io/Ariadne/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahoracapzy/Ariadne.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ahoracapzy/Ariadne/issues"
+  },
+  "keywords": [
+    "letter-of-instruction",
+    "estate-planning",
+    "digital-estate-planning",
+    "digital-legacy",
+    "digital-executor",
+    "end-of-life-planning",
+    "emergency-information",
+    "emergency-binder",
+    "family-emergency-plan",
+    "if-i-die-checklist",
+    "crypto-inheritance",
+    "seed-phrase-inheritance",
+    "self-custody",
+    "hardware-wallet",
+    "shamir-secret-sharing",
+    "offline-first",
+    "privacy",
+    "open-source",
+    "electron",
+    "desktop-app",
+    "i18n",
+    "rtl",
+    "pdf"
+  ]
+}
