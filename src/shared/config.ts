@@ -34,7 +34,7 @@ export const UPDATE_URLS: string[] = [`${UPDATE_SERVER}update.json`, `https://gi
 
 // <PUBLIC_KEY_BEGIN>
 export const UPDATE_PUBLIC_KEY_PEM = `-----BEGIN PUBLIC KEY-----
-MCowBQYDK2VwAyEA86HhbMIXOwUlLHJZh4BVpdxJX9r0nqEUK1bu/1JaJoA=
+MCowBQYDK2VwAyEAh6M6QDXMGhnu9SDtyEUSRfRV4/bAwZcKYB1syCLMwAE=
 -----END PUBLIC KEY-----`;
 // <PUBLIC_KEY_END>
 
