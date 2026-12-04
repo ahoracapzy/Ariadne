@@ -32,6 +32,8 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run dist
+        env:
+          ARIADNE_SKIP_KEY_CHECK: '1' # the signing key lives only on your own computer
       - uses: actions/upload-artifact@v4
         with:
           name: ariadne-${{ matrix.os }}

@@ -18,11 +18,12 @@
     "check:server": "node tools/check-server.mjs",
     "keys:generate": "node tools/keygen.mjs",
     "update:sign": "node tools/sign-update.mjs",
-    "dist": "npm run build && electron-builder --publish never",
-    "dist:win": "npm run build && electron-builder --win --publish never",
-    "dist:mac": "npm run build && electron-builder --mac --publish never",
-    "dist:linux": "npm run build && electron-builder --linux --publish never",
-    "gallery": "node scripts/make-gallery.cjs"
+    "dist": "node tools/check-key.mjs && npm run build && electron-builder --publish never",
+    "dist:win": "node tools/check-key.mjs && npm run build && electron-builder --win --publish never",
+    "dist:mac": "node tools/check-key.mjs && npm run build && electron-builder --mac --publish never",
+    "dist:linux": "node tools/check-key.mjs && npm run build && electron-builder --linux --publish never",
+    "gallery": "node scripts/make-gallery.cjs",
+    "check:key": "node tools/check-key.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",

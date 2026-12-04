@@ -7,6 +7,7 @@ Everything is checked on your own computer first, so GitHub only has to be touch
 1. `npm install`
 2. `npm run keys:generate`: makes your **signing key** and puts the public half into `src/shared/config.ts`.
 3. **Back up** `~/.ariadne-keys/update-private.pem` somewhere safe and offline. If you lose it, installed copies can never be updated again. Never put it on GitHub or on the server.
+   This step is **not optional**: the build commands (`npm run dist:win` and the others) refuse to run until the matching private key is on your computer, so you can never publish an app that nobody could update. After `keys:generate`, upload the changed `src/shared/config.ts` to GitHub too.
 4. In `src/shared/config.ts` check `GITHUB_OWNER`, `GITHUB_REPO` and (if you have a server) `UPDATE_SERVER`. See [VPS.md](VPS.md).
 
 ## Every release

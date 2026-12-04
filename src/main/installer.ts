@@ -119,7 +119,7 @@ export class Installer {
 
   restart(): { ok: boolean; error?: string } {
     if (this.state.phase !== 'ready') return { ok: false, error: 'There is no downloaded update yet.' };
-    this.o.updater.quitAndInstall(false, true);
+    this.o.updater.quitAndInstall(true, true); // silent: no installer wizard, then the app starts again by itself
     return { ok: true };
   }
 

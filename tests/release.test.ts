@@ -106,3 +106,42 @@ describe('the signing key check', () => {
     expect(message).toMatch(/does not match the public key inside the app/);
   });
 });
+
+describe('the signing-key safety check before building', () => {
+  const run = async (home: string, key: string | null) => {
+    const dir = await mkdtemp(join(tmpdir(), 'ariadne-chk-'));
+    const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+    const cfg = join(dir, 'config.ts');
+    const builtIn = (key === 'other' ? generateKeyPairSync('ed25519').publicKey : publicKey).export({ type: 'spki', format: 'pem' }).toString().trim();
+    await writeFile(cfg, `export const UPDATE_PUBLIC_KEY_PEM = \`${builtIn}\`;`);
+    if (key) {
+      const { mkdir } = await import('node:fs/promises');
+      await mkdir(join(home, '.ariadne-keys'), { recursive: true });
+      await writeFile(join(home, '.ariadne-keys', 'update-private.pem'), privateKey.export({ type: 'pkcs8', format: 'pem' }));
+    }
+    try {
+      execFileSync('node', ['tools/check-key.mjs', '--config', cfg], { stdio: 'pipe', env: { ...process.env, HOME: home, USERPROFILE: home, ARIADNE_SKIP_KEY_CHECK: '' } });
+      return { ok: true, err: '' };
+    } catch (e) {
+      return { ok: false, err: String((e as { stderr?: Buffer }).stderr ?? '') };
+    }
+  };
+
+  it('lets you build when the matching private key is on this computer', async () => {
+    expect((await run(await mkdtemp(join(tmpdir(), 'ariadne-home-')), 'mine')).ok).toBe(true);
+  });
+  it('stops you when there is no private key at all', async () => {
+    const r = await run(await mkdtemp(join(tmpdir(), 'ariadne-home-')), null);
+    expect(r.ok).toBe(false);
+    expect(r.err).toMatch(/no private signing key/);
+  });
+  it('stops you when the private key belongs to a different public key', async () => {
+    const r = await run(await mkdtemp(join(tmpdir(), 'ariadne-home-')), 'other');
+    expect(r.ok).toBe(false);
+    expect(r.err).toMatch(/does NOT belong/);
+  });
+  it('is wired in front of every dist command', async () => {
+    const pkg = JSON.parse(await readFile('package.json', 'utf8'));
+    for (const k of ['dist', 'dist:win', 'dist:mac', 'dist:linux']) expect(pkg.scripts[k]).toMatch(/^node tools\/check-key\.mjs && /);
+  });
+});
