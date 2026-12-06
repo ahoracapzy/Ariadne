@@ -25,7 +25,7 @@ Everything is checked on your own computer first, so GitHub only has to be touch
    ```
    Add `--feed https://ariadne-updates.nettfreedaily.xyz/ariadne/` if the installers are on your own server. By default the update is **required**: a reminder box opens every other day for 10 days, counted from the first time each computer opens the app after the release, and after that the app asks for the update before it opens (the guide itself is never touched, and a copy of the file can still be saved). Add `--optional` for a release nobody is forced to install.
 5. Publish. Choose one or both:
-   - **Your server:** `bash tools/publish-vps.sh user@updates.yourdomain.com`
+   - **Your server:** `bash tools/publish-vps.sh --from-github root@your-address`. Do the GitHub release first (below) and make the repository public: the server then downloads the installers from GitHub itself and checks every file against the fingerprint in your signed `update.json`. Only two tiny files leave your computer, which matters on a slow internet connection. (`bash tools/publish-vps.sh root@your-address` without the option uploads everything from your computer instead.)
    - **GitHub:** on the repository page choose *Releases → Draft a new release*, create the tag `v1.0.1`, attach everything from `release/` (the `.exe`, `.dmg`, `.zip`, `.AppImage`, `.deb`, the `latest*.yml` files and the `.blockmap` files) **and `update.json`**, then publish. `update.json` must be attached to every release, because the app looks for it in the latest one.
 6. Check it: `npm run check:server`.
 7. On a computer that has the **previous** version installed, open the app. Within a few seconds the update box appears. Click **Install now** and then **Restart to finish**.

@@ -57,12 +57,12 @@ After you have built the installers (`npm run dist:win`):
 
 ```bash
 npm run update:sign -- --feed https://ariadne-updates.nettfreedaily.xyz/ariadne/ --note "What is new"
-bash tools/publish-vps.sh root@ariadne-updates.nettfreedaily.xyz
+bash tools/publish-vps.sh --from-github root@ariadne-updates.nettfreedaily.xyz
 npm run check:server
 ```
 
 - The first command signs the notice and adds the fingerprint of every installer.
-- The second uploads in a safe order: installers first, the small description files next, `update.json` **last**, so nobody is told about a version before its files are there. (No `scp`? Upload the files from `release/` and `update.json` with WinSCP, in the same order, into `/var/www/updates/ariadne/`.)
+- The second makes the **server** download the installers from your GitHub release (create the release first, attach the files of `release/` and `update.json`, and make the repository public). It checks every file against the fingerprint in your signed `update.json`, removes anything that does not match, and publishes `update.json` **last**, so nobody is told about a version before its files are there. Only two tiny files leave your computer, so a slow internet connection does not matter. (Without `--from-github` it uploads everything from your computer instead.)
 - The third looks at the server the way the app does and tells you in plain words whether everything will work.
 
 ## If something is wrong

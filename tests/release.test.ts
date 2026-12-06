@@ -145,3 +145,37 @@ describe('the signing-key safety check before building', () => {
     for (const k of ['dist', 'dist:win', 'dist:mac', 'dist:linux']) expect(pkg.scripts[k]).toMatch(/^node tools\/check-key\.mjs && /);
   });
 });
+
+describe.skipIf(process.platform === 'win32')('publishing to your own server from the GitHub release', () => {
+  const setup = async (installer: string) => {
+    const { mkdir, copyFile } = await import('node:fs/promises');
+    const { createHash } = await import('node:crypto');
+    const root = await mkdtemp(join(tmpdir(), 'ariadne-pub-'));
+    for (const d of ['gh', 'server', 'proj/src/shared', 'proj/tools', 'proj/release']) await mkdir(join(root, d), { recursive: true });
+    await copyFile('tools/publish-vps.sh', join(root, 'proj/tools/publish-vps.sh'));
+    await copyFile('src/shared/config.ts', join(root, 'proj/src/shared/config.ts'));
+    const good = Buffer.from('REAL INSTALLER BYTES '.repeat(1000));
+    await writeFile(join(root, 'gh/Ariadne-Setup-1.0.0.exe'), installer === 'good' ? good : Buffer.concat([good, Buffer.from('EVIL')]));
+    await writeFile(join(root, 'proj/release/latest.yml'), 'version: 1.0.0');
+    const payload = JSON.stringify({ schema: 1, latest_version: '1.0.0', files: [{ name: 'Ariadne-Setup-1.0.0.exe', sha512: createHash('sha512').update(good).digest('base64') }] });
+    await writeFile(join(root, 'proj/update.json'), JSON.stringify({ alg: 'ed25519', payload, signature: 'x' }));
+    const run = () => execFileSync('bash', ['tools/publish-vps.sh', '--from-github', 'local', join(root, 'server')], { cwd: join(root, 'proj'), stdio: 'pipe', env: { ...process.env, ARIADNE_TEST_LOCAL: '1', ARIADNE_DOWNLOAD_BASE: `file://${join(root, 'gh')}` } });
+    return { root, run };
+  };
+
+  it('the server takes the installer from GitHub, checks it against the signed fingerprint and then publishes update.json', async () => {
+    const { readdir } = await import('node:fs/promises');
+    const { root, run } = await setup('good');
+    run();
+    expect((await readdir(join(root, 'server'))).sort()).toEqual(['Ariadne-Setup-1.0.0.exe', 'latest.yml', 'update.json']);
+  });
+
+  it('a swapped installer is refused, removed, and update.json is NOT published', async () => {
+    const { readdir } = await import('node:fs/promises');
+    const { root, run } = await setup('evil');
+    expect(run).toThrow();
+    const left = await readdir(join(root, 'server'));
+    expect(left).not.toContain('update.json');
+    expect(left).not.toContain('Ariadne-Setup-1.0.0.exe');
+  });
+});
